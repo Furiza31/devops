@@ -1,78 +1,22 @@
-# Calculator API
+# Projet DevOps S8 - Calculator API
 
-API REST Spring Boot qui execute des calculs simples et persiste chaque operation dans PostgreSQL.
+Ce repository contient une application Spring Boot et les briques DevOps permettant de la deployer sur une infrastructure multi-machines.
 
-## Fonctionnalites
+L'objectif du projet est de regrouper les notions vues en TP : application conteneurisee, infrastructure as code, configuration Ansible, tests Molecule, gestion des secrets et strategie de backup.
 
-- Operations supportees : `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`
-- Validation des payloads JSON
-- Gestion d'erreur standardisee, dont division par zero
-- Persistance PostgreSQL via Spring Data JPA
-- Migrations de schema avec Flyway
-- Tests unitaires et MVC avec H2
-- Lancement complet avec Docker Compose
+## Application
 
-## Prerequis
+L'application est une API REST de calculatrice. Elle execute des operations simples et persiste chaque operation dans PostgreSQL.
 
-- Java 21 pour un lancement local
-- Docker et Docker Compose pour PostgreSQL ou le lancement complet
+Fonctionnalites principales :
 
-## Configuration
-
-Les valeurs par defaut fonctionnent en local. Un fichier `.env.example` est fourni :
-
-```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=calculator
-DB_USERNAME=postgres
-DB_PASSWORD=password
-SERVER_PORT=8080
-```
-
-Pour personnaliser la configuration, creer un fichier `.env` a la racine du projet.
-
-## Lancer avec Docker Compose
-
-```bash
-docker compose up --build
-```
-
-L'API est ensuite disponible sur `http://localhost:8080`.
-
-Si le port `8080` est deja utilise :
-
-```bash
-SERVER_PORT=18080 docker compose up --build
-```
-
-Pour arreter les conteneurs :
-
-```bash
-docker compose down
-```
-
-Pour repartir d'une base vide :
-
-```bash
-docker compose down -v
-```
-
-## Lancer en local
-
-Demarrer PostgreSQL :
-
-```bash
-docker compose up -d postgres
-```
-
-Puis lancer l'application :
-
-```bash
-./mvnw spring-boot:run
-```
-
-## Utilisation de l'API
+- operations supportees : `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`
+- validation des payloads JSON
+- gestion d'erreur standardisee, notamment la division par zero
+- persistence PostgreSQL avec Spring Data JPA
+- migrations de schema avec Flyway
+- tests unitaires et MVC avec H2
+- lancement local avec Docker Compose
 
 Endpoint principal :
 
@@ -89,33 +33,159 @@ curl -X POST http://localhost:8080/api/v1/calculator \
   -d '{"leftTerm":10,"rightTerm":5,"type":"ADD"}'
 ```
 
-Reponse :
+## Architecture cible
 
-```json
-{
-  "id": 1,
-  "leftTerm": 10.0,
-  "rightTerm": 5.0,
-  "type": "ADD",
-  "result": 15.0
-}
+L'architecture visee par le projet est la suivante :
+
+```text
+Internet
+   |
+   v
+[ Load Balancer nginx / HTTPS ]
+   |
+   +---------------------+
+   |                     |
+   v                     v
+[ VM App 1 ]         [ VM App 2 ]
+   |                     |
+   +----------+----------+
+              |
+              v
+      [ VM PostgreSQL ]
+              |
+              v
+      [ Bucket S3 backups ]
 ```
 
-Exemple d'erreur :
+Principes retenus :
+
+- le load balancer est le seul point d'entree public
+- les VMs applicatives executent le conteneur Docker de l'API
+- la base PostgreSQL est sur une machine dediee et non exposee publiquement
+- les backups PostgreSQL sont compresses et envoyes vers un bucket S3
+- les secrets sont geres avec Ansible Vault et des fichiers exclus de Git
+
+## Structure du repository
+
+```text
+.
+|-- src/                    # Code source Spring Boot
+|-- Dockerfile              # Image Docker de l'application
+|-- docker-compose.yml      # Lancement local app + PostgreSQL
+|-- ansible/                # Configuration et deploiement Ansible
+|-- .github/workflows/      # CI applicative
+`-- README.md
+```
+
+La partie Ansible est documentee dans [ansible/README.md](ansible/README.md).
+
+La partie Terraform sera integree dans un dossier dedie afin de provisionner les VMs, le load balancer, les regles reseau et le bucket S3.
+
+## Prerequis
+
+Pour l'application :
+
+- Java 21
+- Docker et Docker Compose
+
+Pour la partie Ansible :
+
+- Python 3
+- Ansible
+- Molecule
+- Vagrant + VirtualBox, ou un autre driver Molecule equivalent
+
+## Configuration locale
+
+Les valeurs par defaut fonctionnent en local. Un fichier `.env.example` est fourni :
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=calculator
+DB_USERNAME=postgres
+DB_PASSWORD=password
+SERVER_PORT=8080
+```
+
+Pour personnaliser la configuration, creer un fichier `.env` a la racine du projet. Ce fichier ne doit pas etre commit.
+
+## Lancer l'application en local
+
+Avec Docker Compose :
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/calculator \
-  -H 'Content-Type: application/json' \
-  -d '{"leftTerm":10,"rightTerm":0,"type":"DIVIDE"}'
+docker compose up --build
 ```
 
-Retour attendu : `400 Bad Request`.
+L'API est ensuite disponible sur :
 
-## Tests et build
+```text
+http://localhost:8080
+```
+
+Si le port `8080` est deja utilise :
+
+```bash
+SERVER_PORT=18080 docker compose up --build
+```
+
+Arreter les conteneurs :
+
+```bash
+docker compose down
+```
+
+Supprimer aussi le volume PostgreSQL :
+
+```bash
+docker compose down -v
+```
+
+## Tests applicatifs
 
 ```bash
 ./mvnw test
 ./mvnw package
 ```
 
-La CI GitHub Actions execute `./mvnw -B verify`.
+La CI GitHub Actions execute :
+
+```bash
+./mvnw -B verify
+```
+
+## Deploiement Ansible
+
+La partie Ansible contient :
+
+- les inventaires `dev`, `staging` et `production`
+- les roles `common`, `database`, `app`, `load_balancer`, `backup` et `restore`
+- les scenarios Molecule par role principal
+- les fichiers Vault exemples pour chaque environnement
+- les commandes de deploiement et de tests
+
+Voir [ansible/README.md](ansible/README.md).
+
+## Captures utiles pour le rendu
+
+Si un rapport ou une presentation est demande, les captures les plus pertinentes sont :
+
+- schema d'architecture cible
+- `docker compose up --build` avec l'API lancee localement
+- appel `curl` sur `/api/v1/calculator`
+- workflow CI GitHub vert
+- `ansible-inventory --list` montrant les groupes `load_balancer`, `app` et `database`
+- `molecule test` reussi sur les roles Ansible
+- plus tard, `terraform plan` ou `terraform apply` reussi
+
+## Securite
+
+Ne jamais commiter :
+
+- `.env`
+- `ansible/.vault_pass`
+- les fichiers `vault.yml`
+- les `.tfstate`
+- les `.tfvars`
+- les tokens cloud ou credentials AWS
