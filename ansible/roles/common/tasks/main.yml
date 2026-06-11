@@ -1,0 +1,30 @@
+---
+
+- name: Disable automatic apt upgrades while provisioning
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop:
+    - unattended-upgrades
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+  failed_when: false
+
+- name: Wait for apt locks
+  ansible.builtin.command:
+    cmd: fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock
+  register: common_apt_lock
+  changed_when: false
+  failed_when: false
+  retries: 30
+  delay: 10
+  until: common_apt_lock.rc != 0
+
+- name: Install common packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300

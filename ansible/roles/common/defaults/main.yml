@@ -1,0 +1,9 @@
+---
+
+common_packages:
+  - acl
+  - ca-certificates
+  - curl
+  - gnupg
+  - python3-apt
+  - python3-pip

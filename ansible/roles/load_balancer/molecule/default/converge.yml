@@ -1,0 +1,16 @@
+---
+
+- name: Test load balancer role
+  hosts: all
+  become: true
+  vars:
+    load_balancer_domain: molecule-calculator.local
+    load_balancer_http_port: 80
+    load_balancer_https_port: 443
+    load_balancer_tls_mode: self_signed
+    load_balancer_backends:
+      - host: 127.0.0.1
+        port: 8080
+  roles:
+    - common
+    - load_balancer

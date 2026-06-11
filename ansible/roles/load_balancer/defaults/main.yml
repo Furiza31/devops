@@ -1,0 +1,4 @@
+---
+
+load_balancer_self_signed_cert_dir: /etc/nginx/self-signed
+load_balancer_email: admin@example.com

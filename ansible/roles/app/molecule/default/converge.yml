@@ -1,0 +1,18 @@
+---
+
+- name: Test app role
+  hosts: all
+  become: true
+  vars:
+    application_image: nginx:1.27-alpine
+    application_container_port: 80
+    application_published_port: 8080
+    application_log_driver: json-file
+    database_host: 127.0.0.1
+    database_port: 5432
+    database_name: calculator_test
+    database_user: calculator_test
+    database_password: molecule_password
+  roles:
+    - common
+    - app

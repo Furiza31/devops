@@ -1,0 +1,5 @@
+---
+
+app_container_name: "{{ application_name | default('calculator-api') }}"
+app_directory: /opt/calculator-api
+app_restart_policy: unless-stopped

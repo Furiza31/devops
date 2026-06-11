@@ -1,0 +1,6 @@
+---
+
+backup_directory: /var/backups/calculator
+backup_script_path: /usr/local/bin/calculator-backup.sh
+backup_env_path: /etc/calculator-backup.env
+backup_awscli_venv_path: /opt/awscli

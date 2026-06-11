@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+export AWS_ACCESS_KEY_ID="{{ backup_aws_access_key_id }}"
+export AWS_SECRET_ACCESS_KEY="{{ backup_aws_secret_access_key }}"
+export AWS_DEFAULT_REGION="{{ backup_region }}"
+export PGPASSWORD="{{ database_password }}"
+
+latest_key="$(aws s3 ls s3://{{ backup_bucket_name }}/{{ backup_s3_prefix }}/ | awk '{print $4}' | sort | tail -n 1)"
+test -n "$latest_key"
+
+archive="{{ restore_workdir }}/$latest_key"
+aws s3 cp "s3://{{ backup_bucket_name }}/{{ backup_s3_prefix }}/$latest_key" "$archive"
+
+gunzip -c "$archive" | psql \
+  --host="{{ database_host }}" \
+  --port="{{ database_port }}" \
+  --username="{{ database_user }}" \
+  --dbname="{{ database_name }}"

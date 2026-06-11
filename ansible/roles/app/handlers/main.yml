@@ -1,0 +1,9 @@
+---
+
+- name: Restart calculator container
+  community.docker.docker_container:
+    name: "{{ app_container_name }}"
+    image: "{{ application_image }}"
+    pull: false
+    restart: true
+    state: started

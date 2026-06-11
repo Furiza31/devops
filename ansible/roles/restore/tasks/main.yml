@@ -1,0 +1,28 @@
+---
+
+- name: Install restore packages
+  ansible.builtin.apt:
+    name:
+      - awscli
+      - postgresql-client
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+
+- name: Create restore workdir
+  ansible.builtin.file:
+    path: "{{ restore_workdir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Install restore script
+  ansible.builtin.template:
+    src: calculator-restore.sh.j2
+    dest: /usr/local/bin/calculator-restore.sh
+    owner: root
+    group: root
+    mode: "0700"
+  no_log: true

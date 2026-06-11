@@ -1,0 +1,30 @@
+---
+
+prerun: false
+dependency:
+  name: galaxy
+  options:
+    requirements-file: ../../requirements.yml
+driver:
+  name: vagrant
+  provider:
+    name: virtualbox
+platforms:
+  - name: backup-role
+    box: onlyoffice/base-ubuntu2404
+    memory: 2048
+    cpus: 1
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_LIBRARY: "${VIRTUAL_ENV}/lib/python3.12/site-packages/molecule_vagrant/modules"
+    ANSIBLE_ROLES_PATH: "${MOLECULE_PROJECT_DIRECTORY}/.."
+  config_options:
+    defaults:
+      roles_path: ../../..
+verifier:
+  name: testinfra
+  env:
+    PYTEST_ADDOPTS: "--rootdir=${MOLECULE_SCENARIO_DIRECTORY}"
+  options:
+    sudo: true

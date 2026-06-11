@@ -1,0 +1,22 @@
+---
+
+- name: Test backup role
+  hosts: all
+  become: true
+  vars:
+    database_host: 127.0.0.1
+    database_port: 5432
+    database_name: calculator_test
+    database_user: calculator_test
+    database_password: molecule_password
+    backup_bucket_name: molecule-backups
+    backup_s3_prefix: molecule/database
+    backup_region: eu-west-3
+    backup_retention_days: 7
+    backup_cron_minute: "15"
+    backup_cron_hour: "2"
+    backup_aws_access_key_id: molecule
+    backup_aws_secret_access_key: molecule
+  roles:
+    - common
+    - backup

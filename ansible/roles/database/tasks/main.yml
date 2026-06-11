@@ -1,0 +1,65 @@
+---
+
+- name: Install PostgreSQL packages
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+
+- name: Configure PostgreSQL listen address
+  ansible.builtin.template:
+    src: calculator-postgresql.conf.j2
+    dest: "/etc/postgresql/{{ database_postgresql_version }}/main/conf.d/calculator.conf"
+    owner: postgres
+    group: postgres
+    mode: "0644"
+  notify: Restart PostgreSQL
+
+- name: Restrict PostgreSQL access to application networks
+  ansible.builtin.blockinfile:
+    path: "/etc/postgresql/{{ database_postgresql_version }}/main/pg_hba.conf"
+    marker: "# {mark} ANSIBLE MANAGED CALCULATOR ACCESS"
+    block: |
+      {% for cidr in database_allowed_cidrs %}
+      host {{ database_name }} {{ database_user }} {{ cidr }} scram-sha-256
+      {% endfor %}
+  notify: Restart PostgreSQL
+
+- name: Ensure PostgreSQL service is enabled and running
+  ansible.builtin.service:
+    name: postgresql
+    enabled: true
+    state: started
+
+- name: Create database user
+  community.postgresql.postgresql_user:
+    name: "{{ database_user }}"
+    password: "{{ database_password }}"
+    role_attr_flags: LOGIN
+    state: present
+  become: true
+  become_user: postgres
+  no_log: true
+
+- name: Create application database
+  community.postgresql.postgresql_db:
+    name: "{{ database_name }}"
+    owner: "{{ database_user }}"
+    state: present
+  become: true
+  become_user: postgres
+
+- name: Grant database privileges
+  community.postgresql.postgresql_privs:
+    database: "{{ database_name }}"
+    roles: "{{ database_user }}"
+    type: database
+    privs: ALL
+    state: present
+  become: true
+  become_user: postgres

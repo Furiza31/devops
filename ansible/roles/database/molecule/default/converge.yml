@@ -1,0 +1,14 @@
+---
+
+- name: Test database role
+  hosts: all
+  become: true
+  vars:
+    database_name: calculator_test
+    database_user: calculator_test
+    database_password: molecule_password
+    database_allowed_cidrs:
+      - 127.0.0.1/32
+  roles:
+    - common
+    - database

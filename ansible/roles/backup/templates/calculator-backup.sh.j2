@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+. {{ backup_env_path }}
+
+timestamp="$(date +%Y%m%d%H%M%S)"
+dump_path="{{ backup_directory }}/{{ database_name }}-${timestamp}.sql.gz"
+s3_uri="s3://{{ backup_bucket_name }}/{{ backup_s3_prefix }}/{{ database_name }}-${timestamp}.sql.gz"
+
+mkdir -p "{{ backup_directory }}"
+
+pg_dump \
+  --host="{{ database_host }}" \
+  --port="{{ database_port }}" \
+  --username="{{ database_user }}" \
+  --dbname="{{ database_name }}" \
+  | gzip > "$dump_path"
+
+aws s3 cp "$dump_path" "$s3_uri"
+
+find "{{ backup_directory }}" -type f -name "{{ database_name }}-*.sql.gz" -mtime +{{ backup_retention_days }} -delete

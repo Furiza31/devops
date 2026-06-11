@@ -1,0 +1,75 @@
+---
+
+- name: Install load balancer packages
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - openssl
+      - certbot
+      - python3-certbot-nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 300
+
+- name: Create self-signed certificate directory
+  ansible.builtin.file:
+    path: "{{ load_balancer_self_signed_cert_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: load_balancer_tls_mode == "self_signed"
+
+- name: Generate self-signed certificate for local tests
+  ansible.builtin.command:
+    cmd: >
+      openssl req -x509 -nodes -days 365 -newkey rsa:2048
+      -keyout {{ load_balancer_self_signed_cert_dir }}/{{ load_balancer_domain }}.key
+      -out {{ load_balancer_self_signed_cert_dir }}/{{ load_balancer_domain }}.crt
+      -subj /CN={{ load_balancer_domain }}
+    creates: "{{ load_balancer_self_signed_cert_dir }}/{{ load_balancer_domain }}.crt"
+  when: load_balancer_tls_mode == "self_signed"
+  notify: Reload nginx
+
+- name: Install nginx load balancer configuration
+  ansible.builtin.template:
+    src: calculator-lb.conf.j2
+    dest: /etc/nginx/sites-available/calculator-lb.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Enable nginx load balancer site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/calculator-lb.conf
+    dest: /etc/nginx/sites-enabled/calculator-lb.conf
+    state: link
+  notify: Reload nginx
+
+- name: Disable nginx default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Request Let's Encrypt certificate for public environment
+  ansible.builtin.command:
+    cmd: >
+      certbot --nginx --non-interactive --agree-tos
+      --email {{ load_balancer_email }}
+      -d {{ load_balancer_domain }}
+    creates: "/etc/letsencrypt/live/{{ load_balancer_domain }}/fullchain.pem"
+  when: load_balancer_tls_mode == "letsencrypt"
+
+- name: Validate nginx configuration
+  ansible.builtin.command:
+    cmd: nginx -t
+  changed_when: false
+
+- name: Ensure nginx service is enabled and running
+  ansible.builtin.service:
+    name: nginx
+    enabled: true
+    state: started
