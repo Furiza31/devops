@@ -1,0 +1,12 @@
+# Optional remote backend. Do not commit backend.tf with real bucket names if it is environment-specific.
+# Copy this file to backend.tf after creating the state bucket and DynamoDB lock table.
+
+terraform {
+  backend "s3" {
+    bucket         = "devops-calculator-terraform-state"
+    key            = "dev/terraform.tfstate"
+    region         = "eu-west-3"
+    dynamodb_table = "devops-calculator-terraform-locks"
+    encrypt        = true
+  }
+}

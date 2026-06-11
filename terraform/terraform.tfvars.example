@@ -1,0 +1,25 @@
+project_name = "devops-calculator"
+environment  = "dev"
+aws_region   = "eu-west-3"
+
+# Replace with your current public IP, for example "82.64.12.34/32".
+admin_cidr_blocks = ["YOUR_PUBLIC_IP/32"]
+
+# Create the key first:
+# ssh-keygen -t ed25519 -C "devops-project" -f ~/.ssh/devops_project_aws
+ssh_public_key_path  = "~/.ssh/devops_project_aws.pub"
+ssh_private_key_path = "~/.ssh/devops_project_aws"
+
+# Terraform creates a private ECR repository by default.
+# Keep application_image commented to use that ECR repository.
+# application_image = "ghcr.io/YOUR_GITHUB_OWNER/YOUR_IMAGE:latest"
+application_image_tag = "latest"
+
+# Keep false to avoid NAT Gateway costs. Set true for private app/db subnets.
+enable_nat_gateway = false
+
+# Keep false for a fast demo with self-signed HTTPS. Set true if sslip.io DNS works and you provide an email.
+enable_letsencrypt = false
+letsencrypt_email  = "your.email@example.com"
+
+backup_retention_days = 30

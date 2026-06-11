@@ -1,0 +1,44 @@
+---
+
+environment_name: ${environment_name}
+
+application_name: calculator-api
+application_image: ${application_image}
+application_ecr_registry: ${application_ecr_registry}
+application_ecr_region: ${application_ecr_region}
+application_container_port: ${application_container_port}
+application_published_port: ${application_container_port}
+application_replicas: 2
+application_log_driver: json-file
+
+database_host: ${database_host}
+database_port: 5432
+database_name: ${database_name}
+database_user: ${database_user}
+database_password: "{{ vault_database_password }}"
+database_allowed_cidrs:
+%{ for cidr in database_allowed_cidrs ~}
+  - ${cidr}
+%{ endfor ~}
+
+load_balancer_domain: ${load_balancer_domain}
+load_balancer_http_port: 80
+load_balancer_https_port: 443
+load_balancer_tls_mode: ${load_balancer_tls}
+%{ if enable_letsencrypt ~}
+load_balancer_email: ${letsencrypt_email}
+%{ endif ~}
+load_balancer_backends:
+%{ for backend in load_balancer_backends ~}
+  - host: ${backend.host}
+    port: ${backend.port}
+%{ endfor ~}
+
+backup_bucket_name: ${backup_bucket_name}
+backup_s3_prefix: ${environment_name}/database
+backup_region: ${backup_region}
+backup_retention_days: ${backup_retention_days}
+backup_cron_minute: "${backup_cron_minute}"
+backup_cron_hour: "${backup_cron_hour}"
+backup_aws_access_key_id: "{{ vault_backup_aws_access_key_id | default('') }}"
+backup_aws_secret_access_key: "{{ vault_backup_aws_secret_access_key | default('') }}"
