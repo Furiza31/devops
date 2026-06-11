@@ -1,5 +1,7 @@
 ---
 
 vault_database_password: change-me-staging
-vault_backup_aws_access_key_id: change-me-staging
-vault_backup_aws_secret_access_key: change-me-staging
+
+# Leave empty when the database instance uses the Terraform IAM role.
+vault_backup_aws_access_key_id: ""
+vault_backup_aws_secret_access_key: ""

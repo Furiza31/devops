@@ -45,10 +45,12 @@ __pycache__/
 
 ### Terraform ###
 terraform/.terraform/
-terraform/.terraform.lock.hcl
+terraform/backend.tf
+terraform/*.tfplan
 terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/*.tfvars
+terraform/generated/
 terraform/**/*.tfstate
 terraform/**/*.tfstate.*
 terraform/**/*.tfvars

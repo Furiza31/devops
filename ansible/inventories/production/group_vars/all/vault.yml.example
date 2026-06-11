@@ -1,5 +1,7 @@
 ---
 
 vault_database_password: change-me-production
-vault_backup_aws_access_key_id: change-me-production
-vault_backup_aws_secret_access_key: change-me-production
+
+# Leave empty when the database instance uses the Terraform IAM role.
+vault_backup_aws_access_key_id: ""
+vault_backup_aws_secret_access_key: ""

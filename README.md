@@ -79,7 +79,7 @@ Principes retenus :
 
 La partie Ansible est documentee dans [ansible/README.md](ansible/README.md).
 
-La partie Terraform sera integree dans un dossier dedie afin de provisionner les VMs, le load balancer, les regles reseau et le bucket S3.
+La partie Terraform est disponible dans [terraform/](terraform/). Elle provisionne les VMs AWS, le load balancer logiciel, les regles reseau, le bucket S3 et genere l'inventaire Ansible utilise pour le deploiement.
 
 ## Prerequis
 
@@ -166,6 +166,23 @@ La partie Ansible contient :
 - les commandes de deploiement et de tests
 
 Voir [ansible/README.md](ansible/README.md).
+
+## Infrastructure Terraform AWS
+
+La partie Terraform cree :
+
+- une VM load balancer nginx exposee en HTTP/HTTPS
+- deux VMs applicatives minimum
+- une VM PostgreSQL dediee
+- un bucket S3 chiffre et versionne pour les backups
+- un registry ECR prive pour stocker l'image Docker de l'application
+- les security groups adaptes a chaque role
+- un role IAM permettant a la VM database d'envoyer les backups vers S3
+- un inventaire Ansible genere automatiquement dans `terraform/generated/ansible`
+
+Le registry ECR est cree dans le compte AWS de la personne qui lance Terraform. L'image Docker n'est donc pas dependante d'un registry personnel : chaque correcteur peut reconstruire l'image localement, la pousser dans son propre ECR, puis lancer Ansible.
+
+Voir [terraform/README.md](terraform/README.md).
 
 ## Captures utiles pour le rendu
 

@@ -110,6 +110,8 @@ ansible-vault encrypt inventories/dev/group_vars/all/vault.yml
 
 Quand Ansible demande le mot de passe, il faut mettre la meme valeur que celle contenue dans `.vault_pass`.
 
+Si l'infrastructure est creee avec le Terraform du projet, la VM database dispose deja d'un role IAM autorisant l'ecriture dans le bucket S3. Dans ce cas, les variables Vault `vault_backup_aws_access_key_id` et `vault_backup_aws_secret_access_key` peuvent rester vides. AWS CLI utilisera automatiquement le role IAM de l'instance.
+
 Voir le contenu dechiffre :
 
 ```bash
@@ -199,7 +201,7 @@ ansible-playbook -i inventories/staging/hosts.ini playbooks/site.yml --tags back
 : Installe PostgreSQL, configure l'ecoute reseau, restreint les acces via `pg_hba.conf`, cree l'utilisateur et la base applicative.
 
 `app`
-: Installe Docker et lance le conteneur de l'API Calculator avec les variables de connexion PostgreSQL.
+: Installe Docker, s'authentifie a ECR si l'inventaire Terraform fournit un registry, puis lance le conteneur de l'API Calculator avec les variables de connexion PostgreSQL.
 
 `load_balancer`
 : Installe nginx, configure les backends applicatifs, redirige HTTP vers HTTPS et termine TLS.

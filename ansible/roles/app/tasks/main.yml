@@ -5,6 +5,7 @@
     name:
       - docker.io
       - python3-docker
+      - python3-venv
     state: present
     update_cache: true
     cache_valid_time: 3600
@@ -15,6 +16,25 @@
     name: docker
     enabled: true
     state: started
+
+- name: Install AWS CLI for ECR authentication
+  ansible.builtin.pip:
+    name: awscli
+    state: present
+    virtualenv: "{{ app_awscli_venv_path }}"
+    virtualenv_command: python3 -m venv
+  when: application_ecr_registry | default("") | length > 0
+
+- name: Authenticate Docker to Amazon ECR
+  ansible.builtin.shell:
+    cmd: >
+      set -o pipefail &&
+      {{ app_awscli_venv_path }}/bin/aws ecr get-login-password --region {{ application_ecr_region }}
+      | docker login --username AWS --password-stdin {{ application_ecr_registry }}
+    executable: /bin/bash
+  changed_when: false
+  no_log: true
+  when: application_ecr_registry | default("") | length > 0
 
 - name: Create application directory
   ansible.builtin.file:
