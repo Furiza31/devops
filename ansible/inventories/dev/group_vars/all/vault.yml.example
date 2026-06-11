@@ -1,0 +1,5 @@
+---
+
+vault_database_password: change-me-dev
+vault_backup_aws_access_key_id: change-me-dev
+vault_backup_aws_secret_access_key: change-me-dev

@@ -1,0 +1,10 @@
+---
+exclude_paths:
+  - .ansible/
+  - .venv/
+  - .molecule/
+  - inventories/**/vault.yml
+
+skip_list:
+  # Molecule scenarios use local test infrastructure that is not part of production.
+  - yaml[line-length]

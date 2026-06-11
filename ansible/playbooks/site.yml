@@ -1,0 +1,37 @@
+---
+
+- name: Configure database tier
+  hosts: database
+  become: true
+  tags:
+    - database
+    - backup
+  roles:
+    - role: common
+      tags: common
+    - role: database
+      tags: database
+    - role: backup
+      tags: backup
+
+- name: Configure application tier
+  hosts: app
+  become: true
+  tags:
+    - app
+  roles:
+    - role: common
+      tags: common
+    - role: app
+      tags: app
+
+- name: Configure load balancer tier
+  hosts: load_balancer
+  become: true
+  tags:
+    - load_balancer
+  roles:
+    - role: common
+      tags: common
+    - role: load_balancer
+      tags: load_balancer

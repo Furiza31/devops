@@ -1,0 +1,37 @@
+---
+
+environment_name: staging
+
+application_name: calculator-api
+application_image: ghcr.io/example/calculator-api:staging
+application_container_port: 8080
+application_published_port: 8080
+application_replicas: 2
+application_log_driver: json-file
+
+database_host: staging-db.example.com
+database_port: 5432
+database_name: calculator_staging
+database_user: calculator_staging
+database_password: "{{ vault_database_password }}"
+database_allowed_cidrs:
+  - 10.10.20.0/24
+
+load_balancer_domain: staging-calculator.example.com
+load_balancer_http_port: 80
+load_balancer_https_port: 443
+load_balancer_tls_mode: letsencrypt
+load_balancer_backends:
+  - host: staging-app-1.example.com
+    port: 8080
+  - host: staging-app-2.example.com
+    port: 8080
+
+backup_bucket_name: devops-calculator-staging-backups
+backup_s3_prefix: staging/database
+backup_region: eu-west-3
+backup_retention_days: 14
+backup_cron_minute: "30"
+backup_cron_hour: "2"
+backup_aws_access_key_id: "{{ vault_backup_aws_access_key_id }}"
+backup_aws_secret_access_key: "{{ vault_backup_aws_secret_access_key }}"

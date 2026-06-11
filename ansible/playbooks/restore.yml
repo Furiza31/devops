@@ -1,0 +1,10 @@
+---
+
+- name: Restore latest database backup from object storage
+  hosts: database
+  become: true
+  tags:
+    - restore
+  roles:
+    - role: restore
+      tags: restore
