@@ -8,13 +8,19 @@ RUN chmod +x mvnw
 RUN ./mvnw -q -DskipTests dependency:go-offline
 
 COPY src src
-RUN ./mvnw -q -DskipTests package
+RUN ./mvnw -q -DskipTests package \
+    && mkdir -p /workspace/dist \
+    && cp target/*.jar /workspace/dist/calculator.jar
+
+FROM build AS jar
+
+RUN cp /workspace/dist/calculator.jar /calculator.jar
 
 FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-COPY --from=build /workspace/target/calculator-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /workspace/dist/calculator.jar app.jar
 
 EXPOSE 8080
 
